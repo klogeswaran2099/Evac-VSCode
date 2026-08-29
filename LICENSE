@@ -1,0 +1,75 @@
+# EVAC-SIM License
+
+Copyright (c) 2026 EVAC-SIM Contributors
+
+EVAC-SIM is released under the Apache License, Version 2.0.
+
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+---
+
+## Third-Party Licenses
+
+EVAC-SIM uses the following third-party libraries:
+
+### FetchContent Dependencies
+
+These are fetched automatically during CMake configuration:
+
+1. **tomlplusplus** (v3.4.0)
+   - License: MIT
+   - URL: https://github.com/marzer/tomlplusplus
+
+2. **spdlog** (v1.14.1)
+   - License: BSD-3-Clause
+   - URL: https://github.com/gabime/spdlog
+
+3. **nlohmann/json** (v3.11.3)
+   - License: MIT
+   - URL: https://github.com/nlohmann/json
+
+4. **Catch2** (v3.5.2)
+   - License: BSL-1.0
+   - URL: https://github.com/catchorg/Catch2
+
+### Academic Sources
+
+EVAC-SIM implements models based on peer-reviewed research:
+
+- **SFPE Handbook** (5th Ed., 2016)
+  - Gwynne & Rosenbaum: Chapter 59 - Hydraulic Model
+  - Chapter 64 - Movement through Fire
+  - Used with permission for scientific computation
+
+- **Philox RNG**
+  - Salmon et al. (2011): "Parallel Random Numbers: As Easy as 1, 2, 3"
+  - SC11 Best Paper Award
+
+- **ORCA Algorithm**
+  - van den Berg et al. (2011): "Reciprocal n-Body Collision Avoidance"
+  - ISRR 2011
+
+---
+
+## Research Acknowledgment
+
+EVAC-SIM is designed for life-safety engineering analysis. When citing
+EVAC-SIM in academic work, please reference:
+
+```
+EVAC-SIM: Building Evacuation Simulator v1.0.0
+Performance-based life-safety analysis tool
+Implementing SFPE Handbook 5th Ed. hydraulic methods
+and ORCA agent-based steering
+```
+
+For compliance applications, ensure you understand the epistemic status
+of each model component as documented in the provenance tags.

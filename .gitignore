@@ -1,0 +1,63 @@
+# Build artifacts
+build/
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+
+# CMake artifacts
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+*.ninja
+compile_commands.json
+
+# Test artifacts
+Testing/
+CTestTestfile.cmake
+tests_tests/
+
+# Logs
+*.log
+*.out
+
+# Output directories
+output/
+docs/generated/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+*~
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Documentation builds
+*.pdf
+*.html

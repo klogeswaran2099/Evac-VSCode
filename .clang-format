@@ -1,0 +1,90 @@
+# =============================================================================
+# EVAC-SIM Code Formatting Configuration
+# =============================================================================
+#
+# Based on Google style with modifications for readability and safety-critical code.
+#
+# Usage:
+#   clang-format -style=file -i src/file.cpp
+#
+# Integration:
+#   Add to .git/hooks/pre-commit or use clang-format as part of CI.
+#
+# =============================================================================
+
+Language: Cpp
+BasedOnStyle: Google
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# Line length
+ColumnLimit: 100
+
+# Access modifiers (private/protected/public)
+AccessModifierOffset: -4
+
+# Braces
+BreakBeforeBraces: Attach
+BraceWrapping:
+  AfterClass: false
+  AfterControlStatement: false
+  AfterEnum: false
+  AfterFunction: false
+  AfterNamespace: false
+  AfterStruct: false
+  AfterUnion: false
+  BeforeCatch: false
+  BeforeElse: false
+
+# Functions
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortBlockStatementsOnASingleLine: false
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Includes
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+
+# Pointer alignment
+DerivePointerAlignment: false
+PointerAlignment: Right
+
+# Namespaces
+NamespaceIndentation: None
+FixNamespaceComments: true
+
+# Comments
+SpacesBeforeTrailingComments: 1
+ReflowComments: true
+
+# Empty lines
+KeepEmptyLinesAtTheStartOfBlocks: false
+MaxEmptyLinesToKeep: 1
+
+# Other
+AlignAfterOpenAngleBracket: false
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignTrailingComments: true
+BinPackArguments: true
+BinPackParameters: true
+BreakBeforeBinaryOperators: NonAssignment
+Cpp11BracedListStyle: false
+IndentCaseLabels: true
+IndentPPDirectives: None
+SpaceAfterCStyleCast: false
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeParens: ControlStatements
+SpaceInEmptyParentheses: false
+SpacesInAngles: false
+SpacesInCStyleCastParentheses: false
+SpacesInContainerLiterals: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+
+# Include regex for main/source files
+IncludeIsMainRegex: '(_test)?$'
