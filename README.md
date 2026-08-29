@@ -1,21 +1,34 @@
 # EVAC-SIM: Building Evacuation Simulator
 
-**Version:** 1.0.0 | **Status:** Phase 0 - Foundations
+**Version:** 1.0.0 | **Status:** Phase 0 ✅ COMPLETE | **Next:** Phase 1 - Core Engine
 
 A high-performance crowd evacuation simulator for performance-based life-safety analysis, featuring two coupled engines:
 
 - **Hydraulic Mode**: SFPE network-flow implementation (Gwynne & Rosenbaum 2016 lineage)
 - **Steering Mode**: Agent-based ORCA simulation for realistic RSET estimation
 
-## Current Status: Phase 0 - Foundations
+## Current Status: Phase 0 ✅ COMPLETE
 
-Phase 0 is the foundation phase (weeks 1-2). See [SPEC.md](../SPEC.md) §16 for the full implementation plan.
+Phase 0 (Foundations) completed August 29, 2026. See [SPEC.md](../SPEC.md) §16 for the full implementation plan.
 
-### Phase 0 Exit Gates
+### Phase 0 Exit Gates - ALL PASSED ✅
 
-- [ ] Spec frozen (SPEC.md v1.2 committed)
-- [ ] Provenance applied (all TOML files have provenance tags)
-- [ ] xref lint clean (xref_lint.py must pass)
+| Gate | Status | Evidence |
+|------|--------|----------|
+| Spec frozen | ✅ | SPEC.md v1.2 in parent directory |
+| Provenance applied | ✅ | `provenance_lint.py`: 0 errors |
+| xref lint clean | ✅ | `xref_lint.py`: 0 errors |
+
+### Phase 0 Deliverables
+
+- ✅ Project structure (src/{core,building,hydraulic,sim}, params/, tools/, tests/)
+- ✅ Core infrastructure (types, errors, logging, config, params, philox)
+- ✅ 11 TOML parameter files with provenance tags
+- ✅ 4 validation tools (gentables, provenance_lint, param_validate, xref_lint)
+- ✅ Git repository initialized (5 commits, clean working tree)
+- ✅ Codebase Memory indexed (954 nodes, 1687 edges)
+- ✅ CI/CD pipeline configured
+- ✅ CHANGE_CONTROL.md for parameter governance
 
 ## Quick Start
 
@@ -58,8 +71,8 @@ ctest --output-on-failure
 ```
 evacsim/
 ├── src/
-│   ├── core/           # Core infrastructure
-│   │   ├── include/core/  # Headers (types, errors, logging, config, params, philox)
+│   ├── core/           # Core infrastructure (Phase 0 complete)
+│   │   ├── include/core/  # Headers
 │   │   └── src/          # Implementations
 │   ├── building/        # Building model (Phase 2)
 │   ├── hydraulic/       # SFPE hydraulic engine (Phase 2)
@@ -69,32 +82,38 @@ evacsim/
 ├── tools/               # Python validation tools
 ├── tests/               # Test suites
 ├── docs/                # Documentation
-└── CMakeLists.txt       # Build system
+│   ├── generated/       # Auto-generated from TOML
+│   ├── manual/          # Manuals and guides
+│   └── CHANGE_CONTROL.md # Parameter governance
+├── SESSION_STATE/       # AI session persistence
+├── CMakeLists.txt       # Build system
+└── README.md            # This file
 ```
 
 ## Parameter System
 
 All physics parameters are in `params/*.toml` with provenance tags:
 
-- `[P1]` = Primary source in hand
+- `[P1]` = Primary source in hand (full compliance)
 - `[P2]` = Secondary sources, pending primary verification
 - `[P3]` = Engineering judgment (barred from compliance output)
+- `[P2-pending]` = Extraction required before compliance use
 
 ### Parameter Files
 
-| File | Purpose | Provenance |
-|------|---------|------------|
-| `sfpe.toml` | SFPE hydraulic model | All P1 |
-| `weidmann.toml` | Density-speed relation | All P1 |
-| `profiles.toml` | Occupant profiles | Mostly P2 |
-| `premovement.toml` | Pre-evacuation timing | Mostly P2 |
-| `sleeping.toml` | Sleeping arousal model | Mostly P2 |
-| `notification.toml` | Notification delays | P1/P2 |
-| `orca.toml` | ORCA collision avoidance | All P3 |
-| `contact.toml` | Contact force model | All P3 |
-| `impatience.toml` | Impatience mechanism | All P3 |
-| `codes.toml` | Building codes | P2-pending |
-| `presets.toml` | Scenario presets | Mixed |
+| File | Purpose | Provenance | Phase |
+|------|---------|------------|-------|
+| `sfpe.toml` | SFPE hydraulic model | All P1 | ✅ Ready |
+| `weidmann.toml` | Density-speed relation | All P1 | ✅ Ready |
+| `profiles.toml` | Occupant profiles | Mostly P2 | ⚠️ Phase 2 |
+| `premovement.toml` | Pre-evacuation timing | Mostly P2 | ⚠️ Phase 2 |
+| `sleeping.toml` | Sleeping arousal model | Mostly P2 | ⚠️ Phase 2 |
+| `notification.toml` | Notification delays | P1/P2 | ✅ Ready |
+| `orca.toml` | ORCA collision avoidance | All P3 | ⚠️ Phase 3 |
+| `contact.toml` | Contact force model | All P3 | ⚠️ Phase 3 |
+| `impatience.toml` | Impatience mechanism | All P3 | ⚠️ Phase 3 |
+| `codes.toml` | Building codes | P2-pending | ⚠️ Phase 2 |
+| `presets.toml` | Scenario presets | Mixed | ✅ Ready |
 
 ### Validation Tools
 
@@ -107,6 +126,9 @@ python tools/param_validate.py params/
 
 # Generate documentation from params
 python tools/gentables.py
+
+# Check cross-references
+python tools/xref_lint.py
 ```
 
 ## Determinism
@@ -138,6 +160,15 @@ cmake --build build
 ctest --output-on-failure
 ```
 
+## Documentation
+
+| Document | Description |
+|----------|-------------|
+| [SPEC.md](../SPEC.md) | Full specification document |
+| [CHANGE_CONTROL.md](docs/CHANGE_CONTROL.md) | Parameter change governance |
+| [docs/generated/](docs/generated/) | Auto-generated parameter documentation |
+| [docs/smoke_test.md](docs/smoke_test.md) | Quick start guide |
+
 ## Contributing
 
 See [SPEC.md](../SPEC.md) for the full specification and [CHANGE_CONTROL.md](docs/CHANGE_CONTROL.md) for parameter change procedures.
@@ -145,3 +176,16 @@ See [SPEC.md](../SPEC.md) for the full specification and [CHANGE_CONTROL.md](doc
 ## License
 
 See [LICENSE](LICENSE).
+
+---
+
+## Development Timeline
+
+| Phase | Status | Target | Description |
+|-------|--------|--------|-------------|
+| Phase 0 | ✅ Complete | Week 0 | Foundations |
+| Phase 1 | 📋 Ready | Weeks 0-8 | Core Engine |
+| Phase 2 | 📋 Planned | Weeks 8-18 | Hydraulic Mode |
+| Phase 3 | 📋 Planned | Weeks 18-36 | Steering Mode |
+| Phase 4 | 📋 Planned | Weeks 36-52 | Validation |
+| Buffer | 📋 Planned | Weeks 52-56 | Contingency |
