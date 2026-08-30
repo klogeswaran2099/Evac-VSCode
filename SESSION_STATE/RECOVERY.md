@@ -1,6 +1,6 @@
 # EVAC-SIM Recovery Guide
 
-**Last Updated:** 2026-08-29 23:00:00+05:30
+**Last Updated:** 2026-08-30 08:00:00+05:30
 **Version:** 1.0.0
 **Purpose:** Comprehensive guide for recovering session state after context compaction or session loss
 
@@ -39,9 +39,10 @@ git log --oneline -5
 
 # Verify all directories exist
 dir src/core/include/core/
+dir src/building/include/building/
+dir src/sim/include/sim/
 dir params/
 dir tools/
-dir tests/
 ```
 
 **Expected output:**
@@ -49,8 +50,9 @@ dir tests/
 On branch master
 nothing to commit, working tree clean
 
-50740aa Initialize project structure and core infrastructure
-...
+90df89b Phase 1: Determinism tests, Replay implementation, FR-24 CI
+0c1406d Phase 1 Week 1-2: Spatial indexing, Agent, Replay, FR-24 lint
+ee1e1de Phase 1 Week 1: Building model
 ```
 
 ### Step 2: Verify Tools Work
@@ -62,6 +64,9 @@ python tools/provenance_lint.py params/
 # Verify xref lint
 python tools/xref_lint.py
 
+# Verify FR-24 lint
+python tools/fr24_lint.py src/
+
 # Verify gentables
 python tools/gentables.py --check
 ```
@@ -70,6 +75,7 @@ python tools/gentables.py --check
 ```
 Provenance errors: 0
 Cross-reference errors: 0
+FR-24 errors: 0
 ```
 
 ### Step 3: Verify Build Configuration
@@ -110,8 +116,8 @@ The AI context window has a limit. When it fills up, older messages are compacte
 
 After compaction, the following facts are preserved:
 - Project name: EVAC-SIM
-- Phase: Phase 0 Complete
-- Current task: Ready for Phase 1
+- Phase: Phase 1 in progress
+- Current task: Week 1-2 complete
 - Key file locations
 - Recent decisions
 
@@ -143,16 +149,22 @@ evacsim/src/core/include/core/
     ├── types.hpp       # Vec2, Timeline, Result<T>
     ├── errors.hpp      # ErrorCode, EvacsimError
     ├── logging.hpp     # Logger interface
-    ├── config.hpp      # Configuration
+    ├── config.hpp     # Configuration
     ├── params.hpp      # All parameters
     └── philox.hpp      # Philox4x32-10 RNG
 
-evacsim/src/core/src/
-    ├── config.cpp
-    ├── errors.cpp
-    ├── logging.cpp
-    ├── params.cpp
-    └── philox.cpp
+evacsim/src/building/include/building/
+    ├── geometry.hpp    # Point, Line, Polygon, Circle
+    ├── floor.hpp      # Floor, Room, Door, Stairwell
+    ├── building.hpp    # Building container
+    ├── schema.hpp      # JSON validation
+    ├── navgraph.hpp    # Navigation graph
+    └── reachability.hpp # Reachability analysis
+
+evacsim/src/sim/include/sim/
+    ├── agent.hpp       # Agent state machine
+    ├── spatial_index.hpp # UniformGrid
+    └── replay.hpp      # Replay system (FR-20)
 ```
 
 ### Parameters
@@ -164,26 +176,21 @@ evacsim/params/
     ├── premovement.toml   # Response times [P2]
     ├── sleeping.toml      # Arousal model [P2]
     ├── notification.toml  # Delays [P1/P2]
-    ├── orca.toml         # ORCA params [P3]
+    ├── orca.toml        # ORCA params [P3]
     ├── contact.toml       # Contact model [P3]
     ├── impatience.toml    # Impatience [P3]
     ├── codes.toml         # Building codes [P2-pending]
     └── presets.toml       # Scenarios [Mixed]
 ```
 
-### Documentation
+### Validation Tools
 ```
-evacsim/docs/
-    ├── CHANGE_CONTROL.md    # Parameter governance
-    ├── generated/           # Auto-generated from TOML
-    │   ├── sfpe_tables.md
-    │   ├── provenance_report.md
-    │   └── ...
-    └── manual/              # Hand-written
-        ├── ARCHITECTURE.md
-        ├── DETERMINISM.md
-        ├── SMOKE_TEST.md
-        └── API_REFERENCE.md
+evacsim/tools/
+    ├── gentables.py          # Generate spec tables
+    ├── provenance_lint.py     # Parameter provenance
+    ├── param_validate.py     # TOML validation
+    ├── xref_lint.py         # Cross-reference validation
+    └── fr24_lint.py          # Physics constant lint (NEW)
 ```
 
 ### Session State
@@ -192,14 +199,28 @@ evacsim/SESSION_STATE/
     ├── CURRENT_SESSION.md   # Current work
     ├── TASK_QUEUE.md        # Task list
     ├── PROJECT_CONTEXT.md   # Architecture
-    └── RECOVERY.md          # This file
+    └── RECOVERY.md         # This file
 ```
 
-### Specification
+---
+
+## Phase 1 Exit Gate Verification
+
+Before proceeding with Phase 1, verify:
+
+### FR-20: Bit-exact replay
+```powershell
+# Verify replay system exists
+Test-Path "evacsim/src/sim/include/sim/replay.hpp"
+Test-Path "evacsim/tests/determinism/test_replay.cpp"
 ```
-c:/Users/Logeswaran/Documents/New folder (2)/SPEC.md  # v1.2
-c:/Users/Logeswaran/Documents/New folder (2)/PARAMS.txt
+
+### FR-24: Zero hardcoded physics
+```powershell
+cd evacsim
+python tools/fr24_lint.py src/
 ```
+**Expected:** `Total errors: 0`
 
 ---
 
@@ -217,15 +238,9 @@ git log --oneline -5
 # View diff of last commit
 git show --stat HEAD
 
-# Create new branch
-git checkout -b feature/building-model
-
 # Stage and commit
 git add -A
 git commit -m "Message"
-
-# Push to remote (if configured)
-git push origin master
 ```
 
 ### Build Commands
@@ -253,175 +268,29 @@ python tools/provenance_lint.py params/
 # Run xref lint
 python tools/xref_lint.py
 
+# Run FR-24 lint
+python tools/fr24_lint.py src/
+
 # Run gentables
 python tools/gentables.py
-
-# Run param validate
-python tools/param_validate.py params/
-```
-
-### File Operations
-
-```powershell
-# List directory
-dir evacsim/src/core/include/core/
-
-# Read file
-Get-Content evacsim/README.md
-
-# Search in files
-Select-String -Path "evacsim/src/**/*.hpp" -Pattern "class Philox"
-
-# Copy file
-Copy-Item source.cpp destination.cpp
-
-# Create directory
-New-Item -ItemType Directory -Path evacsim/src/new/
-```
-
----
-
-## Phase 0 Exit Gates (Verification)
-
-Before starting Phase 1, verify Phase 0 is complete:
-
-### Gate 1: Spec Frozen
-```powershell
-# Verify SPEC.md exists and is v1.2
-Get-Content "c:/Users/Logeswaran/Documents/New folder (2)/SPEC.md" | Select-String "Version:.*1.2"
-```
-
-### Gate 2: Provenance Applied
-```powershell
-cd evacsim
-python tools/provenance_lint.py params/
-```
-**Expected:** `Provenance errors: 0`
-
-### Gate 3: xref lint Clean
-```powershell
-cd evacsim
-python tools/xref_lint.py
-```
-**Expected:** `Cross-reference errors: 0`
-
----
-
-## Phase 1 Start Checklist
-
-Before starting Phase 1 Week 1 tasks:
-
-- [ ] Phase 0 exit gates verified
-- [ ] Git status clean
-- [ ] CMake configures without errors
-- [ ] Session state files read
-- [ ] TASK_QUEUE.md reviewed
-- [ ] Next task identified
-
----
-
-## Common Issues and Solutions
-
-### Issue: CMake Configuration Fails
-
-**Symptom:** CMake configure fails with missing dependencies
-
-**Solution:**
-```powershell
-# Clear CMake cache
-Remove-Item -Recurse build -Force
-
-# Retry configure
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_VERBOSE_MAKEFILE=ON
-```
-
-### Issue: Provenance Lint Errors
-
-**Symptom:** `Provenance errors: N` where N > 0
-
-**Solution:**
-```powershell
-# Check which files have errors
-python tools/provenance_lint.py params/ --verbose
-
-# Fix the tagged parameters
-# See CHANGE_CONTROL.md for process
-```
-
-### Issue: Git Working Tree Not Clean
-
-**Symptom:** `git status` shows uncommitted changes
-
-**Solution:**
-```powershell
-# Review changes
-git status
-git diff --stat
-
-# Either commit or stash
-git add -A; git commit -m "WIP: Description"
-# OR
-git stash
-```
-
-### Issue: Tools Not Found
-
-**Symptom:** `python: The term 'python' is not recognized`
-
-**Solution:**
-```powershell
-# Use python3 instead
-python3 tools/provenance_lint.py params/
-
-# Or find python path
-where python
-where python3
-```
-
-### Issue: Build Timeout
-
-**Symptom:** Build takes too long or times out
-
-**Solution:**
-```powershell
-# Use fewer parallel jobs
-cmake --build build --parallel 2
-
-# Or build specific target
-cmake --build build --target evacsim --parallel 2
-```
-
-### Issue: Session State Files Missing
-
-**Symptom:** SESSION_STATE directory or files missing
-
-**Solution:**
-```powershell
-# Recreate from git history
-git checkout HEAD -- evacsim/SESSION_STATE/
-
-# Or restore from specific commit
-git checkout 4b6e351 -- evacsim/SESSION_STATE/
 ```
 
 ---
 
 ## Next Task Reference
 
-### Phase 1 Week 1 Tasks (Next to Work On)
+### Phase 1 Week 3 Tasks (Next to Work On)
 
-1. **Create Building.hpp** - Building container class
-2. **Create Floor.hpp** - Floor level representation
-3. **Create Room.hpp** - Room geometry
-4. **Create Geometry.hpp** - Point, Line, Polygon primitives
-5. **Create Building.cpp** - Implementation
-6. **Create test_building.cpp** - Unit tests
+1. **Create BuildingLoader** - JSON deserialization
+2. **Create SchemaValidator** - JSON schema validation
+3. **Create example building JSON files**
+4. **Integration tests with sample buildings**
 
-**Reference:** TASK_QUEUE.md Section "Phase 1 Week 1"
+**Reference:** TASK_QUEUE.md Section "Phase 1 Week 3"
 
 ---
 
-## Emergency Contact Information
+## Emergency Quick Reference
 
 ### Documentation
 - SPEC.md: `../SPEC.md` (in parent directory)
@@ -430,6 +299,8 @@ git checkout 4b6e351 -- evacsim/SESSION_STATE/
 
 ### Key Files
 - Core headers: `src/core/include/core/`
+- Building headers: `src/building/include/building/`
+- Sim headers: `src/sim/include/sim/`
 - CMakeLists.txt: Root directory
 - Parameters: `params/*.toml`
 
@@ -437,29 +308,33 @@ git checkout 4b6e351 -- evacsim/SESSION_STATE/
 - gentables.py: Generate docs from TOML
 - provenance_lint.py: Check parameter tags
 - xref_lint.py: Check cross-references
+- fr24_lint.py: Check physics constants (NEW)
 
 ---
 
-## Session Metadata
+## Phase 1 Status
 
-| Field | Value |
-|-------|-------|
-| Project | EVAC-SIM |
-| Phase | Phase 0 Complete |
-| Last Session | 2026-08-29 23:00:00+05:30 |
-| Session Duration | ~23 hours |
-| Git Commits | 5 |
-| Working Tree | Clean |
+### Exit Gate Status
+| Requirement | Status | Evidence |
+|-------------|--------|----------|
+| FR-20: Bit-exact replay | ✅ DONE | Philox ✅, Replay ✅, CI ✅ |
+| FR-24: Zero hardcoded physics | ✅ DONE | params.hpp ✅, Lint ✅, CI ✅ |
+
+### Week Progress
+| Week | Status | Tasks |
+|------|--------|-------|
+| Week 1 | ✅ Complete | Building model |
+| Week 2 | ✅ Complete | Spatial, Agent, Replay, FR-24 |
+| Week 3 | 🔲 Next | Building JSON loader |
+| Week 4 | 🔲 Planned | Integration tests |
 
 ---
 
 ## Checklist for Next Session
 
-Print or copy this checklist for the next session:
-
 ```
-EVAC-SIM Phase 1 Start Checklist
-================================
+EVAC-SIM Phase 1 Week 3 Start Checklist
+=====================================
 
 1. Read session state files
    [ ] CURRENT_SESSION.md
@@ -472,27 +347,24 @@ EVAC-SIM Phase 1 Start Checklist
    [ ] git log --oneline -3
    [ ] All directories exist
 
-3. Verify Phase 0 exit gates
-   [ ] SPEC.md v1.2 exists
-   [ ] provenance_lint.py: 0 errors
-   [ ] xref_lint.py: 0 errors
+3. Verify Phase 1 exit gates
+   [ ] FR-20: Replay system works
+   [ ] FR-24: fr24_lint.py passes
 
 4. Verify build
    [ ] CMake configures
    [ ] cmake --build works
 
-5. Start Phase 1 Week 1
+5. Start Phase 1 Week 3
    [ ] Read SPEC.md §10 (Building Model)
-   [ ] Create Building.hpp
-   [ ] Create Floor.hpp
-   [ ] Create Room.hpp
-   [ ] Create Geometry.hpp
-   [ ] Write unit tests
+   [ ] Create BuildingLoader
+   [ ] Create SchemaValidator
+   [ ] Create example buildings
 
 6. End of session
    [ ] Update SESSION_STATE files
    [ ] git add -A
-   [ ] git commit -m "Phase 1: [description]"
+   [ ] git commit -m "Phase 1 Week 3: [description]"
 ```
 
 ---
@@ -502,6 +374,7 @@ EVAC-SIM Phase 1 Start Checklist
 | Date | Version | Changes |
 |------|---------|---------|
 | 2026-08-29 | 1.0.0 | Initial creation (Phase 0) |
+| 2026-08-30 | 1.0.0 | Updated for Phase 1 progress |
 
 ---
 
@@ -512,7 +385,7 @@ EVAC-SIM Phase 1 Start Checklist
 | File | SESSION_STATE/RECOVERY.md |
 | Version | 1.0.0 |
 | Created | 2026-08-29 |
-| Last Updated | 2026-08-29 23:00:00+05:30 |
+| Last Updated | 2026-08-30 08:00:00+05:30 |
 | Purpose | Session recovery guide |
 
 ---
