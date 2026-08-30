@@ -2,15 +2,6 @@
 # EVAC-SIM Test Suite
 # =============================================================================
 
-# Test organization:
-#   golden/    - SFPE Handbook worked examples (verified to 0.1 s)
-#   analytic/  - Mathematical property verification
-#   rimea/     - RiMEA 4.0 test cases (European verification standard)
-#   property/  - Property-based (invariant) tests
-#   determinism/- Bit-exact replay verification
-# =============================================================================
-
-# Catch2 v3 discovery
 include(Catch)
 
 # =============================================================================
@@ -66,6 +57,31 @@ catch_discover_tests(unit_tests
     TEST_PREFIX "unit."
     PROPERTIES
         LABELS "unit"
+)
+
+# =============================================================================
+# INTEGRATION TESTS (Phase 1+)
+# =============================================================================
+
+add_executable(integration_tests
+    integration/test_building_integration.cpp
+)
+
+target_link_libraries(integration_tests PRIVATE
+    evacsim_core
+    evacsim_building
+    evacsim_sim
+    Catch2::Catch2WithMain
+)
+
+target_include_directories(integration_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+catch_discover_tests(integration_tests
+    TEST_PREFIX "integration."
+    PROPERTIES
+        LABELS "integration"
 )
 
 # =============================================================================
@@ -192,8 +208,8 @@ catch_discover_tests(property_tests
 )
 
 # =============================================================================
-# Copy params directory to build for tests
+# Copy params and examples to build for tests
 # =============================================================================
 
-file(COPY ${CMAKE_SOURCE_DIR}/params
-     DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY ${CMAKE_SOURCE_DIR}/params DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY ${CMAKE_SOURCE_DIR}/examples DESTINATION ${CMAKE_CURRENT_BINARY_DIR})

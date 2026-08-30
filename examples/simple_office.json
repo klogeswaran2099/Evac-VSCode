@@ -1,0 +1,50 @@
+{
+  "name": "Simple Office Floor",
+  "description": "A simple single-floor office with two rooms and one exit",
+  "floors": [
+    {
+      "level": 0,
+      "height": 3.0,
+      "rooms": [
+        {
+          "id": 1,
+          "name": "Office A",
+          "geometry": [
+            [0.0, 0.0],
+            [10.0, 0.0],
+            [10.0, 8.0],
+            [0.0, 8.0]
+          ],
+          "capacity": 20
+        },
+        {
+          "id": 2,
+          "name": "Office B",
+          "geometry": [
+            [10.0, 0.0],
+            [20.0, 0.0],
+            [20.0, 8.0],
+            [10.0, 8.0]
+          ],
+          "capacity": 15
+        }
+      ],
+      "doors": [
+        {
+          "id": 1,
+          "room_a": 1,
+          "room_b": 2,
+          "width": 1.0,
+          "points": [[10.0, 3.0], [10.0, 5.0]]
+        },
+        {
+          "id": 2,
+          "room_a": 2,
+          "is_exit": true,
+          "width": 2.0,
+          "points": [[20.0, 3.0], [20.0, 5.0]]
+        }
+      ]
+    }
+  ]
+}

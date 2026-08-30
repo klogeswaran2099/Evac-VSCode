@@ -1,0 +1,148 @@
+{
+  "name": "Multi-Story Office Building",
+  "description": "Three-floor office building with stairs and multiple exits",
+  "floors": [
+    {
+      "level": 0,
+      "height": 3.5,
+      "rooms": [
+        {
+          "id": 1,
+          "name": "Lobby",
+          "geometry": [
+            [0.0, 0.0],
+            [20.0, 0.0],
+            [20.0, 15.0],
+            [0.0, 15.0]
+          ],
+          "capacity": 50
+        },
+        {
+          "id": 2,
+          "name": "Stairwell A",
+          "geometry": [
+            [20.0, 10.0],
+            [25.0, 10.0],
+            [25.0, 15.0],
+            [20.0, 15.0]
+          ],
+          "capacity": 10
+        },
+        {
+          "id": 3,
+          "name": "Stairwell B",
+          "geometry": [
+            [0.0, 10.0],
+            [5.0, 10.0],
+            [5.0, 15.0],
+            [0.0, 15.0]
+          ],
+          "capacity": 10
+        }
+      ],
+      "doors": [
+        {
+          "id": 1,
+          "room_a": 1,
+          "is_exit": true,
+          "width": 2.0,
+          "points": [[0.0, 5.0], [0.0, 8.0]]
+        },
+        {
+          "id": 2,
+          "room_a": 1,
+          "room_b": 2,
+          "width": 1.2,
+          "points": [[20.0, 11.0], [25.0, 11.0]]
+        },
+        {
+          "id": 3,
+          "room_a": 1,
+          "room_b": 3,
+          "width": 1.2,
+          "points": [[5.0, 11.0], [0.0, 11.0]]
+        }
+      ],
+      "stairwells": [
+        {
+          "id": 1,
+          "levels": [0, 1],
+          "slope": 0.5,
+          "width": 1.2
+        },
+        {
+          "id": 2,
+          "levels": [0, 1],
+          "slope": 0.5,
+          "width": 1.2
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "height": 3.5,
+      "rooms": [
+        {
+          "id": 4,
+          "name": "Floor 1 Open Plan",
+          "geometry": [
+            [0.0, 0.0],
+            [25.0, 0.0],
+            [25.0, 15.0],
+            [0.0, 15.0]
+          ],
+          "capacity": 80
+        }
+      ],
+      "doors": [
+        {
+          "id": 4,
+          "room_a": 4,
+          "room_b": 2,
+          "width": 1.2,
+          "points": [[20.0, 11.0], [25.0, 11.0]]
+        },
+        {
+          "id": 5,
+          "room_a": 4,
+          "room_b": 3,
+          "width": 1.2,
+          "points": [[5.0, 11.0], [0.0, 11.0]]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "height": 3.5,
+      "rooms": [
+        {
+          "id": 5,
+          "name": "Floor 2 Open Plan",
+          "geometry": [
+            [0.0, 0.0],
+            [25.0, 0.0],
+            [25.0, 15.0],
+            [0.0, 15.0]
+          ],
+          "capacity": 80
+        }
+      ],
+      "doors": [
+        {
+          "id": 6,
+          "room_a": 5,
+          "room_b": 2,
+          "width": 1.2,
+          "points": [[20.0, 11.0], [25.0, 11.0]]
+        },
+        {
+          "id": 7,
+          "room_a": 5,
+          "room_b": 3,
+          "width": 1.2,
+          "points": [[5.0, 11.0], [0.0, 11.0]]
+        }
+      ]
+    }
+  ]
+}
