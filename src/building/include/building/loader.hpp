@@ -18,7 +18,7 @@
 #include <building/building.hpp>
 #include <building/floor.hpp>
 #include <building/schema.hpp>
-#include <evac-sim/errors.hpp>
+#include <core/errors.hpp>
 #include <string>
 #include <memory>
 

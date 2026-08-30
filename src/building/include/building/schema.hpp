@@ -14,7 +14,7 @@
 #include <building/building.hpp>
 #include <building/floor.hpp>
 #include <building/geometry.hpp>
-#include <evac-sim/errors.hpp>
+#include <core/errors.hpp>
 #include <string>
 #include <vector>
 #include <optional>

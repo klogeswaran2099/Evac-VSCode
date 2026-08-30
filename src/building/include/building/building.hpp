@@ -14,7 +14,7 @@
 
 #pragma once
 
-#include <evac-sim/types.hpp>
+#include <core/types.hpp>
 #include <building/floor.hpp>
 #include <building/geometry.hpp>
 #include <memory>

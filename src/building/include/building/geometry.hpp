@@ -16,8 +16,8 @@
 
 #pragma once
 
-#include <evac-sim/types.hpp>
-#include <evac-sim/errors.hpp>
+#include <core/types.hpp>
+#include <core/errors.hpp>
 #include <algorithm>
 #include <cmath>
 #include <vector>

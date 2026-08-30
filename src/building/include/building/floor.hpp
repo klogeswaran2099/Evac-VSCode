@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include <evac-sim/types.hpp>
+#include <core/types.hpp>
 #include <building/geometry.hpp>
 #include <vector>
 #include <string>
