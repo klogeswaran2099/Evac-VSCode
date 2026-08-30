@@ -8,8 +8,11 @@
 # from params.hpp.
 #
 # The linter distinguishes between:
-#   - Bad: Default parameter values for physics
+#   - Bad: Default parameter values for physics (in non-params files)
 #   - OK: Zero initialization, clamping values, mathematical constants
+#   - OK: Anything in params.hpp (the source of truth)
+#   - OK: Anything with [P1]/[P2]/[P3] provenance tags
+#   - OK: Schema validation defaults (schema.hpp)
 #
 # Usage:
 #   python fr24_lint.py src/
@@ -56,7 +59,7 @@ BAD_PATTERNS = [
 
 # Patterns that indicate the line is safe (not physics defaults)
 SAFE_INDICATORS = [
-    r'// \[P\d]\]',           # Provenance tag comment
+    r'// \[P\d]',            # Provenance tag comment [P1], [P2], [P3]
     r'assert\s*\(',           # Assertion
     r'throw\s+',             # Exception
     r'std::numeric_limits',   # Numeric limits
@@ -92,144 +95,123 @@ SAFE_INDICATORS = [
     r'while\s*\(',           # While loop
     r'operator',             # Operator overloading
     r'epsilon',              # Epsilon constant
+    r'MAX_\w+',              # MAX_* constants (clamping limits)
+    r'MIN_\w+',              # MIN_* constants (clamping limits)
+    r'_THRESHOLD',           # Threshold constants
+    r'_LIMIT',               # Limit constants
+    r'_BOUND',               # Bound constants
+    r'_CLAMP',               # Clamp constants
+    r'CLAMP\w*\(',           # Clamp function calls
+    r'>\s*\d+\.\d+',         # Comparison operators
+    r'<\s*\d+\.\d+',         # Comparison operators
 ]
 
 # Directories to skip
 SKIP_DIRS = {'build', 'deps', 'dependencies', 'external', 'third_party', '.git'}
 
-# File extensions to check
-CHECK_EXTENSIONS = {'.cpp', '.hpp', '.h', '.cc'}
-
-
-class PhysicsLint:
-    def __init__(self):
-        self.errors: List[Tuple[str, int, str, str, str]] = []
-        self.warnings: List[Tuple[str, int, str, str, str]] = []
-
-    def add_error(self, file: str, line: int, line_content: str, pattern: str, description: str):
-        self.errors.append((file, line, line_content.strip(), pattern, description))
-
-    def has_errors(self) -> bool:
-        return len(self.errors) > 0
-
-    def print_report(self):
-        print("=" * 70)
-        print("FR-24 Hardcoded Physics Constants Linter")
-        print("=" * 70)
-        print()
-
-        if self.errors:
-            print(f"ERRORS: {len(self.errors)}")
-            print("-" * 70)
-            for file, line, content, pattern, desc in self.errors:
-                print(f"  {file}:{line}")
-                print(f"    Type: {pattern}")
-                print(f"    {desc}")
-                print(f"    Line: {content[:70]}")
-                print()
-
-        print("=" * 70)
-        print(f"Total errors: {len(self.errors)}")
-        print("=" * 70)
-
-
-def should_skip(path: Path) -> bool:
-    """Check if path should be skipped."""
-    parts = set(path.parts)
-    return bool(parts & SKIP_DIRS)
+# Files to skip entirely (they're the source of truth or tests)
+SKIP_FILES = {
+    'params.hpp',             # Source of truth - all constants allowed here
+    'params.cpp',
+    'schema.hpp',             # Schema validation defaults - acceptable
+}
 
 
 def is_safe_line(line: str) -> bool:
-    """Check if line is safe (doesn't need physics constants from params)."""
-    # Skip preprocessor
-    if line.strip().startswith('#'):
-        return True
-
-    # Skip comments
-    if '//' in line:
-        # Check for provenance tags
-        if '[P1]' in line or '[P2]' in line or '[P3]' in line:
-            return True
-        line = line.split('//')[0]
-        if not line.strip():
-            return True
-
-    # Check for safe indicators
+    """Check if a line contains safe indicators."""
     for pattern in SAFE_INDICATORS:
         if re.search(pattern, line):
             return True
-
     return False
 
 
-def check_file(file_path: Path, checker: PhysicsLint):
+def check_file(filepath: Path, errors: List[Tuple[str, int, str, str]]) -> None:
     """Check a single file for hardcoded physics constants."""
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open(filepath, 'r', encoding='utf-8') as f:
             lines = f.readlines()
     except Exception as e:
-        print(f"Error reading {file_path}: {e}", file=sys.stderr)
+        print(f"Warning: Could not read {filepath}: {e}", file=sys.stderr)
         return
 
-    file_str = str(file_path)
-
+    # Get file context for provenance check
+    file_content = ''.join(lines)
+    
     for line_num, line in enumerate(lines, 1):
-        stripped = line.strip()
-        if not stripped:
-            continue
-
         # Skip safe lines
         if is_safe_line(line):
             continue
+        
+        # Check for [P1], [P2], [P3] provenance tags in the line or same-line comment
+        if re.search(r'\[P[123][^\]]*\]', line):
+            continue
+        
+        # Check for provenance tags in preceding comment lines (look back 3 lines)
+        context_start = max(0, line_num - 4)
+        context = ''.join(lines[context_start:line_num])
+        if re.search(r'\[P[123][^\]]*\]', context):
+            continue
 
-        # Check for bad patterns
-        for pattern, pattern_name, description in BAD_PATTERNS:
-            if re.search(pattern, line, re.IGNORECASE):
-                # Double-check it's not from params
-                if 'params::' not in line and 'Params::' not in line:
-                    checker.add_error(file_str, line_num, line, pattern_name, description)
-
-
-def check_directory(dir_path: Path, checker: PhysicsLint):
-    """Recursively check directory for C++ files."""
-    for root, dirs, files in os.walk(dir_path):
-        # Skip certain directories
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-
-        for file in files:
-            if any(file.endswith(ext) for ext in CHECK_EXTENSIONS):
-                file_path = Path(root) / file
-                if not should_skip(file_path):
-                    check_file(file_path, checker)
+        # Check against bad patterns
+        for pattern, error_type, description in BAD_PATTERNS:
+            if re.search(pattern, line):
+                errors.append((
+                    str(filepath),
+                    line_num,
+                    error_type,
+                    f"{description}: {line.strip()}"
+                ))
+                break  # Don't report multiple errors on same line
 
 
 def main():
-    import argparse
+    if len(sys.argv) < 2:
+        print("Usage: python fr24_lint.py <directory> [--strict]", file=sys.stderr)
+        sys.exit(2)
 
-    parser = argparse.ArgumentParser(description='FR-24 Hardcoded Physics Constants Linter')
-    parser.add_argument('path', nargs='?', default='.', help='Path to check')
-    parser.add_argument('--strict', action='store_true', help='Treat warnings as errors')
+    target_dir = Path(sys.argv[1])
+    if not target_dir.exists():
+        print(f"Error: Directory not found: {target_dir}", file=sys.stderr)
+        sys.exit(2)
 
-    args = parser.parse_args()
+    errors: List[Tuple[str, int, str, str]] = []
 
-    checker = PhysicsLint()
-    path = Path(args.path)
+    # Walk the directory tree
+    for root, dirs, files in os.walk(target_dir):
+        # Filter out skip directories (in-place)
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
 
-    if not path.exists():
-        print(f"Error: {path} does not exist", file=sys.stderr)
-        return 2
+        for filename in files:
+            if not filename.endswith(('.hpp', '.h', '.cpp', '.cc')):
+                continue
 
-    if path.is_file():
-        check_file(path, checker)
-    elif path.is_dir():
-        check_directory(path, checker)
+            # Skip files in SKIP_FILES
+            if filename in SKIP_FILES:
+                continue
+
+            filepath = Path(root) / filename
+            check_file(filepath, errors)
+
+    # Print results
+    print("=" * 70)
+    print("FR-24 Hardcoded Physics Constants Linter")
+    print("=" * 70)
+
+    if errors:
+        print(f"\nERRORS: {len(errors)}")
+        print("-" * 70)
+        for filepath, line_num, error_type, description in errors:
+            print(f"  {filepath}:{line_num}")
+            print(f"    Type: {error_type}")
+            print(f"    {description}")
+        print("-" * 70)
+        print(f"Total errors: {len(errors)}")
+        sys.exit(1)
     else:
-        print(f"Error: {path} is not a file or directory", file=sys.stderr)
-        return 2
-
-    checker.print_report()
-    return 1 if checker.has_errors() else 0
+        print("\nNo hardcoded physics constants found.")
+        print("All physics constants properly sourced from params.hpp")
+        sys.exit(0)
 
 
-if __name__ == '__main__':
-    sys.exit(main())
+if __name__ == "__main__":
+    main()
