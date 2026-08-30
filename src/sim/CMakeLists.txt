@@ -3,7 +3,7 @@
 # =============================================================================
 
 add_library(evacsim_sim STATIC
-    # Agent and simulation
+    src/sim.cpp
     include/sim/agent.hpp
     include/sim/replay.hpp
     include/sim/spatial_index.hpp
