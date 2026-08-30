@@ -15,17 +15,17 @@ Result<Config> ConfigManager::load(const std::string& filename) {
         auto tbl = toml::parse_file(filename);
 
         // Load simulation config
-        if (auto sim = tbl.get("simulation")) {
-            if (auto seed = sim->as_table()->get("random_seed")) {
+        if (auto sim = tbl["simulation"].as_table()) {
+            if (auto seed = sim->get("random_seed")) {
                 config_.simulation.random_seed = static_cast<uint64_t>(*seed->as_integer());
             }
-            if (auto dt = sim->as_table()->get("dt")) {
+            if (auto dt = sim->get("dt")) {
                 config_.simulation.dt = static_cast<float32>(*dt->as_floating_point());
             }
-            if (auto max_agents = sim->as_table()->get("max_agents")) {
+            if (auto max_agents = sim->get("max_agents")) {
                 config_.simulation.max_agents = static_cast<uint32_t>(*max_agents->as_integer());
             }
-            if (auto output = sim->as_table()->get("output_dir")) {
+            if (auto output = sim->get("output_dir")) {
                 config_.simulation.output_dir = std::string(*output->as_string());
             }
         }

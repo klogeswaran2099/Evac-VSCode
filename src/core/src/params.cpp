@@ -31,11 +31,19 @@ ParamSet load_parameters(const std::string& params_dir) {
                 auto tbl = toml::parse_file(path.string());
                 
                 // Global constants
-                if (auto c = tbl.get_as<toml::table>("constants")) {
-                    params.sfpe.a_m2_per_person = c->get_as<float>("a_m2_per_person").value_or(0.266f);
-                    params.sfpe.density_unimpeded_pm2 = c->get_as<float>("density_unimpeded_pm2").value_or(0.54f);
-                    params.sfpe.density_jam_pm2 = c->get_as<float>("density_jam_pm2").value_or(3.76f);
-                    params.sfpe.density_max_flow_pm2 = c->get_as<float>("density_max_flow_pm2").value_or(1.88f);
+                if (auto c = tbl["constants"].as_table()) {
+                    if (auto val = c->get("a_m2_per_person")) {
+                        params.sfpe.a_m2_per_person = static_cast<float>(*val->as_floating_point());
+                    }
+                    if (auto val = c->get("density_unimpeded_pm2")) {
+                        params.sfpe.density_unimpeded_pm2 = static_cast<float>(*val->as_floating_point());
+                    }
+                    if (auto val = c->get("density_jam_pm2")) {
+                        params.sfpe.density_jam_pm2 = static_cast<float>(*val->as_floating_point());
+                    }
+                    if (auto val = c->get("density_max_flow_pm2")) {
+                        params.sfpe.density_max_flow_pm2 = static_cast<float>(*val->as_floating_point());
+                    }
                 }
             } catch (const toml::parse_error& e) {
                 spdlog::error("Failed to parse sfpe.toml: {}", e.what());
@@ -51,10 +59,16 @@ ParamSet load_parameters(const std::string& params_dir) {
             try {
                 auto tbl = toml::parse_file(path.string());
                 
-                if (auto r = tbl.get_as<toml::table>("relation")) {
-                    params.weidmann.v0_ref_ms = r->get_as<float>("v0_ref_ms").value_or(1.34f);
-                    params.weidmann.beta_per_m = r->get_as<float>("beta_per_m").value_or(1.913f);
-                    params.weidmann.density_jam_pm2 = r->get_as<float>("density_jam_pm2").value_or(5.4f);
+                if (auto r = tbl["relation"].as_table()) {
+                    if (auto val = r->get("v0_ref_ms")) {
+                        params.weidmann.v0_ref_ms = static_cast<float>(*val->as_floating_point());
+                    }
+                    if (auto val = r->get("beta_per_m")) {
+                        params.weidmann.beta_per_m = static_cast<float>(*val->as_floating_point());
+                    }
+                    if (auto val = r->get("density_jam_pm2")) {
+                        params.weidmann.density_jam_pm2 = static_cast<float>(*val->as_floating_point());
+                    }
                 }
             } catch (const toml::parse_error& e) {
                 spdlog::error("Failed to parse weidmann.toml: {}", e.what());
