@@ -14,7 +14,7 @@
 
 #pragma once
 
-#include <evac-sim/types.hpp>
+#include <core/types.hpp>
 #include <sim/spatial_index.hpp>
 #include <string>
 #include <cstdint>

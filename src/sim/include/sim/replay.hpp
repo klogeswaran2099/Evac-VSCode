@@ -22,7 +22,7 @@
 
 #pragma once
 
-#include <evac-sim/types.hpp>
+#include <core/types.hpp>
 #include <sim/agent.hpp>
 #include <building/building.hpp>
 #include <string>
