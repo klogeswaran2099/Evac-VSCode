@@ -2,7 +2,7 @@
 // EVAC-SIM: Determinism Test - Philox Core
 // =============================================================================
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include "core/philox.hpp"
 
 using namespace evacsim::determinism;

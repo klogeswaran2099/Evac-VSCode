@@ -2,7 +2,7 @@
 // EVAC-SIM: Unit Test - Types
 // =============================================================================
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include "core/types.hpp"
 
 using namespace evacsim;

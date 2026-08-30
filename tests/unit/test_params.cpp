@@ -2,7 +2,7 @@
 // EVAC-SIM: Unit Test - Parameters
 // =============================================================================
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include "core/params.hpp"
 
 using namespace evacsim::params;

@@ -2,7 +2,7 @@
 // EVAC-SIM: Determinism Test - Per-Agent Streams
 // =============================================================================
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include "core/philox.hpp"
 #include <unordered_set>
 

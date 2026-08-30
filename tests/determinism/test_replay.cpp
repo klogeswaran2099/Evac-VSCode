@@ -11,7 +11,7 @@
 //
 // =============================================================================
 
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include <sim/replay.hpp>
 #include <sim/agent.hpp>
 #include <building/building.hpp>
