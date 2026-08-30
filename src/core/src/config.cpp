@@ -20,7 +20,7 @@ Result<Config> ConfigManager::load(const std::string& filename) {
                 config_.simulation.random_seed = static_cast<uint64_t>(seed->as_integer()->get());
             }
             if (auto dt = sim->get("dt")) {
-                config_.simulation.dt = static_cast<float32>(dt->as_floating_point()->get());
+                config_.simulation.dt = static_cast<float>(dt->as_floating_point()->get());
             }
             if (auto max_agents = sim->get("max_agents")) {
                 config_.simulation.max_agents = static_cast<uint32_t>(max_agents->as_integer()->get());
