@@ -130,7 +130,7 @@ struct Stairwell {
 
     // Flow rate (persons per second per meter width)
     // Source: SFPE Handbook 5th Ed. Table 4-6 [P1]
-    float32 flow_rate = 0.65f;  // persons/m/s for stairs
+    float32 flow_rate = 0.65f;  // persons/m/s for stairs [P1]
 
     bool is_valid() const {
         return id != INVALID_STAIRWELL_ID && levels.size() >= 2;
