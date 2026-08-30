@@ -3,7 +3,6 @@
 // =============================================================================
 
 #include "core/config.hpp"
-#include "core/types.hpp"
 #include <toml++/toml.hpp>
 #include <iostream>
 #include <filesystem>
@@ -16,24 +15,24 @@ Result<Config> ConfigManager::load(const std::string& filename) {
         auto tbl = toml::parse_file(filename);
 
         // Load simulation config
-        if (auto sim = tbl.get_as<toml::table>("simulation")) {
-            if (auto seed = sim->get_as<int64_t>("random_seed")) {
-                config_.simulation.random_seed = static_cast<uint64_t>(seed.value());
+        if (auto sim = tbl.get("simulation")) {
+            if (auto seed = sim->as_table()->get("random_seed")) {
+                config_.simulation.random_seed = static_cast<uint64_t>(*seed->as_integer());
             }
-            if (auto dt = sim->get_as<double>("dt")) {
-                config_.simulation.dt = static_cast<float32>(dt.value());
+            if (auto dt = sim->as_table()->get("dt")) {
+                config_.simulation.dt = static_cast<float32>(*dt->as_floating_point());
             }
-            if (auto max_agents = sim->get_as<int64_t>("max_agents")) {
-                config_.simulation.max_agents = static_cast<uint32_t>(max_agents.value());
+            if (auto max_agents = sim->as_table()->get("max_agents")) {
+                config_.simulation.max_agents = static_cast<uint32_t>(*max_agents->as_integer());
             }
-            if (auto output = sim->get_as<std::string>("output_dir")) {
-                config_.simulation.output_dir = std::string(output.value());
+            if (auto output = sim->as_table()->get("output_dir")) {
+                config_.simulation.output_dir = std::string(*output->as_string());
             }
         }
 
         // Load mode
-        if (auto mode = tbl.get_as<std::string>("mode")) {
-            std::string mode_str(mode.value());
+        if (auto mode = tbl.get("mode")) {
+            std::string mode_str = std::string(*mode->as_string());
             if (mode_str == "hydraulic") {
                 config_.mode = SimMode::HYDRAULIC;
             } else if (mode_str == "steering") {
