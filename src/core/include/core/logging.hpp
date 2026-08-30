@@ -23,7 +23,7 @@ namespace log {
 // Log Levels
 // =============================================================================
 
-enum class Level : uint8 {
+enum class Level : uint8_t {
     TRACE = 0,
     DEBUG = 1,
     INFO = 2,

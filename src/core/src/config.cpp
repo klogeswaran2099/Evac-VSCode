@@ -3,7 +3,6 @@
 // =============================================================================
 
 #include "core/config.hpp"
-#include "core/logging.hpp"
 #include "core/types.hpp"
 #include <toml++/toml.hpp>
 #include <iostream>
@@ -19,31 +18,31 @@ Result<Config> ConfigManager::load(const std::string& filename) {
         // Load simulation config
         if (auto sim = tbl.get_as<toml::table>("simulation")) {
             if (auto seed = sim->get_as<int64_t>("random_seed")) {
-                config_.simulation.random_seed = static_cast<uint64_t>(*seed);
+                config_.simulation.random_seed = static_cast<uint64_t>(seed.value());
             }
             if (auto dt = sim->get_as<double>("dt")) {
-                config_.simulation.dt = static_cast<float32>(*dt);
+                config_.simulation.dt = static_cast<float32>(dt.value());
             }
             if (auto max_agents = sim->get_as<int64_t>("max_agents")) {
-                config_.simulation.max_agents = static_cast<uint32_t>(*max_agents);
+                config_.simulation.max_agents = static_cast<uint32_t>(max_agents.value());
             }
             if (auto output = sim->get_as<std::string>("output_dir")) {
-                config_.simulation.output_dir = *output;
+                config_.simulation.output_dir = std::string(output.value());
             }
         }
 
         // Load mode
         if (auto mode = tbl.get_as<std::string>("mode")) {
-            if (*mode == "hydraulic") {
+            std::string mode_str(mode.value());
+            if (mode_str == "hydraulic") {
                 config_.mode = SimMode::HYDRAULIC;
-            } else if (*mode == "steering") {
+            } else if (mode_str == "steering") {
                 config_.mode = SimMode::STEERING;
             }
         }
 
         return {true, config_, ""};
     } catch (const toml::parse_error& e) {
-        LOG_ERROR("Failed to parse config: {}", e.what());
         return {false, {}, "Parse error: " + std::string(e.what())};
     }
 }
@@ -54,22 +53,22 @@ Config ConfigManager::get_default() const {
 
 Result<void> ConfigManager::validate() const {
     if (config_.simulation.dt <= 0) {
-        return {false, {}, "dt must be positive"};
+        return {false, "dt must be positive"};
     }
     if (config_.simulation.max_agents == 0) {
-        return {false, {}, "max_agents must be positive"};
+        return {false, "max_agents must be positive"};
     }
-    return {true, {}, ""};
+    return {true, ""};
 }
 
 void ConfigManager::print(const Config& config) const {
-    LOG_INFO("Configuration:");
-    LOG_INFO("  Version: {}", config.version);
-    LOG_INFO("  Mode: {}", config.mode == SimMode::HYDRAULIC ? "Hydraulic" : "Steering");
-    LOG_INFO("  Seed: 0x{:016X}", config.simulation.random_seed);
-    LOG_INFO("  dt: {} seconds", config.simulation.dt);
-    LOG_INFO("  Max agents: {}", config.simulation.max_agents);
-    LOG_INFO("  Output dir: {}", config.simulation.output_dir);
+    std::cout << "Configuration:\n";
+    std::cout << "  Version: " << config.version << "\n";
+    std::cout << "  Mode: " << (config.mode == SimMode::HYDRAULIC ? "Hydraulic" : "Steering") << "\n";
+    std::cout << "  Seed: 0x" << std::hex << config.simulation.random_seed << std::dec << "\n";
+    std::cout << "  dt: " << config.simulation.dt << " seconds\n";
+    std::cout << "  Max agents: " << config.simulation.max_agents << "\n";
+    std::cout << "  Output dir: " << config.simulation.output_dir << "\n";
 }
 
 // =============================================================================

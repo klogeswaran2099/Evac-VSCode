@@ -45,7 +45,7 @@ void initialize(const LoggerConfig& config) {
         try {
             auto file_sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(config.log_file, true);
             file_sink->set_level(to_spdlog_level(config.file_level));
-            sinks.push_back(file_sink););
+            sinks.push_back(file_sink);
         } catch (const spdlog::spdlog_ex& ex) {
             std::cerr << "Failed to create file sink: " << ex.what() << std::endl;
         }

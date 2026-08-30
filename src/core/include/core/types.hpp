@@ -193,6 +193,18 @@ struct Result {
     const T* operator->() const { return &value; }
 };
 
+// Result<void> specialization
+template<>
+struct Result<void> {
+    bool success = false;
+    std::string error_message;
+
+    static Result success_result() { return Result{true, ""}; }
+    static Result error_result(const std::string& msg) { return Result{false, msg}; }
+
+    explicit operator bool() const { return success; }
+};
+
 // =============================================================================
 // Version Info
 // =============================================================================

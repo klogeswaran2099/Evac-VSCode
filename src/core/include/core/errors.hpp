@@ -21,6 +21,9 @@
 #include <string>
 #include <stdexcept>
 #include <optional>
+#include <vector>
+#include <cstdint>
+#include <cmath>
 
 namespace evacsim {
 namespace errors {
@@ -29,7 +32,7 @@ namespace errors {
 // Error Codes
 // =============================================================================
 
-enum class ErrorCode : uint32 {
+enum class ErrorCode : uint32_t {
     // Success (no error)
     NONE = 0,
 
@@ -72,11 +75,11 @@ enum class ErrorCode : uint32 {
 // Error Severity
 // =============================================================================
 
-enum class ErrorSeverity : uint8 {
+enum class ErrorSeverity : uint8_t {
     INFO = 0,      // Informational
-    WARNING = 1,   // Warning (can continue)
+    WARNING = 1,    // Warning (can continue)
     ERROR = 2,      // Error (cannot continue)
-    FATAL = 3      // Fatal (program must terminate)
+    FATAL = 3       // Fatal (program must terminate)
 };
 
 // =============================================================================
@@ -89,7 +92,7 @@ struct ErrorContext {
     std::string message;
     std::string location;    // File, function, line
     std::string param_path;  // Path in parameter tree
-    std::string remediation; // How to fix
+    std::string remediation;  // How to fix
 
     ErrorContext() = default;
 
@@ -117,15 +120,12 @@ struct ErrorContext {
 };
 
 // =============================================================================
-// Error Exception
+// EvacsimError Exception
 // =============================================================================
 
 class EvacsimError : public std::runtime_error {
 public:
-    const ErrorContext ctx;
-
-    EvacsimError(const ErrorContext& context)
-        : std::runtime_error(context.message), ctx(context) {}
+    ErrorContext ctx;
 
     EvacsimError(ErrorCode code, ErrorSeverity severity,
                   const std::string& message,
@@ -206,47 +206,38 @@ private:
 // Assertion Macros
 // =============================================================================
 
-#ifdef NDEBUG
-    #define EVACSIM_ASSERT(condition, message) ((void)0)
-    #define EVACSIM_UNREACHABLE() throw EvacsimError( \
-        ErrorCode::INTERNAL_UNREACHABLE, \
-        ErrorSeverity::FATAL, \
-        "Unreachable code reached", \
-        __FILE__ ":" + std::to_string(__LINE__))
-#else
-    #define EVACSIM_ASSERT(condition, message) \
-        do { \
-            if (!(condition)) { \
-                throw EvacsimError( \
-                    ErrorCode::INTERNAL_ASSERTION_FAILED, \
-                    ErrorSeverity::FATAL, \
-                    message, \
-                    __FILE__ ":" + std::to_string(__LINE__)); \
-            } \
-        } while(false)
+#define EVACSIM_ASSERT(condition, message) \
+    do { \
+        if (!(condition)) { \
+            throw EvacsimError( \
+                ErrorCode::INTERNAL_ASSERTION_FAILED, \
+                ErrorSeverity::FATAL, \
+                message, \
+                __FILE__ ":" + std::to_string(__LINE__)); \
+        } \
+    } while(false)
 
-    #define EVACSIM_UNREACHABLE() throw EvacsimError( \
-        ErrorCode::INTERNAL_UNREACHABLE, \
-        ErrorSeverity::FATAL, \
-        "Unreachable code reached", \
-        __FILE__ ":" + std::to_string(__LINE__))
-#endif
+#define EVACSIM_UNREACHABLE() throw EvacsimError( \
+    ErrorCode::INTERNAL_UNREACHABLE, \
+    ErrorSeverity::FATAL, \
+    \"Unreachable code reached\", \
+    __FILE__ \":\" + std::to_string(__LINE__))
 
 // =============================================================================
 // NaN Detection
 // =============================================================================
 
-inline bool is_nan(float32 value) {
+inline bool is_nan(float value) {
     return value != value;  // NaN is the only float that is not equal to itself
 }
 
-inline bool is_finite(float32 value) {
-    return is_nan(value) == false && std::isfinite(value);
+inline bool is_finite(float value) {
+    return std::isfinite(value);
 }
 
 #define EVACSIM_ASSERT_FINITE(value, name) \
     EVACSIM_ASSERT(is_finite(value), \
-        std::string(name) + " is not finite: " + std::to_string(value))
+        std::string(name) + \" is not finite: \" + std::to_string(value))
 
 }  // namespace errors
 }  // namespace evacsim

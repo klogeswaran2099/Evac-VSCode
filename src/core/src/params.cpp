@@ -3,7 +3,7 @@
 // =============================================================================
 
 #include "core/params.hpp"
-#include "core/logging.hpp"
+#include <spdlog/spdlog.h>
 #include <toml++/toml.hpp>
 #include <filesystem>
 
