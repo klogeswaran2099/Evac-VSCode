@@ -207,12 +207,10 @@ private:
 };
 
 // =============================================================================
-// Helper Functions
+// Helper Functions (declared here, defined in errors.cpp)
 // =============================================================================
 
-inline void handle_error_and_throw(const ErrorContext& ctx) {
-    throw EvacsimError(ctx);
-}
+void handle_error_and_throw(const ErrorContext& ctx);
 
 // =============================================================================
 // NaN Detection
