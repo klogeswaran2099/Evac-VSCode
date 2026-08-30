@@ -149,11 +149,11 @@ public:
         // Avoid log(0)
         while (u1 == 0.0) u1 = uniform();
 
-        double mag = sqrt(-2.0 * log(u1));
-        cached_normal_ = mag * cos(2.0 * M_PI * u2);
+        double mag = std::sqrt(-2.0 * std::log(u1));
+        cached_normal_ = mag * std::cos(2.0 * 3.14159265358979323846 * u2);
         have_cached_normal_ = true;
 
-        return mag * sin(2.0 * M_PI * u2);
+        return mag * std::sin(2.0 * 3.14159265358979323846 * u2);
     }
 
     // Mean and standard deviation

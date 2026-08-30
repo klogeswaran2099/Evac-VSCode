@@ -3,6 +3,7 @@
 # =============================================================================
 
 add_library(evacsim_hydraulic STATIC
+    src/hydraulic.cpp
     include/hydraulic/network.hpp
     include/hydraulic/purser.hpp
     include/hydraulic/queue_sim.hpp
