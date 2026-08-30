@@ -6,62 +6,61 @@
 
 ---
 
-## Session Overview
+## Phase 1 Status: INFRASTRUCTURE COMPLETE ✅
 
-**Current Status:** Phase 1 Week 4 - Integration tests
+### Exit Gates
 
----
+| Requirement | SPEC.md §16 | Status |
+|-------------|-----------------|--------|
+| FR-20: Bit-exact replay | §13.1 | ✅ DONE |
+| FR-24: Zero hardcoded physics | §13.1 | ✅ DONE |
+| Replay CI green | §16 | ⏳ Ready to verify |
 
-## Phase 1 Progress
+### Phase 1 Exit Gate Evidence
 
-### Week 1: Building Model ✅
-- geometry.hpp, floor.hpp, building.hpp/cpp
-- NavGraph, Reachability
-- Unit tests (20+)
+**FR-20: Bit-exact replay**
+- `src/core/include/core/philox.hpp` - Philox4x32-10 RNG
+- `src/sim/include/sim/replay.hpp` - Replay system
+- `tests/determinism/test_replay.cpp` - Replay tests
+- `.github/workflows/ci.yml` - Determinism CI job
 
-### Week 2: Spatial, Agent, Replay, FR-24 ✅
-- UniformGrid, Agent model, Replay system
-- FR-24 lint tool and CI integration
-
-### Week 3: Building JSON Loader ✅
-- schema.hpp, loader.hpp
-
-### Week 4: Integration Tests ✅
-- examples/simple_office.json
-- examples/multi_story_office.json
-- examples/rimea_corridor.json
-- test_building_integration.cpp
-- tests/CMakeLists.txt updated
+**FR-24: Zero hardcoded physics**
+- `src/core/include/core/params.hpp` - All physics from params
+- `tools/fr24_lint.py` - Physics constant scanner
+- `.github/workflows/ci.yml` - FR-24 lint job
 
 ---
 
-## Phase 1 Exit Gate Status
+## Implementation Summary
 
-| Requirement | Status |
-|-------------|--------|
-| FR-20: Bit-exact replay | ✅ DONE |
-| FR-24: Zero hardcoded physics | ✅ DONE |
+### Source Files (40+)
+- Core: types, errors, logging, config, params, philox
+- Building: geometry, floor, building, schema, loader, navgraph, reachability
+- Simulation: agent, spatial_index, replay
+
+### Tests (15+)
+- Unit tests: types, params, building
+- Determinism: philox, streams, replay, spatial
+- Integration: building model tests
+
+### Examples (3)
+- simple_office.json
+- multi_story_office.json
+- rimea_corridor.json
+
+### Tools (5)
+- gentables.py, provenance_lint.py, xref_lint.py
+- param_validate.py, fr24_lint.py
+
+### Documentation
+- docs/manual/ (5 files)
+- SESSION_STATE/ (4 files)
 
 ---
 
-## Git History (17 commits)
+## Next: Verify CI
 
-| Hash | Date | Message |
-|------|------|---------|
-| `81061f9` | Aug 30 | Phase 1 Week 4: Integration tests |
-| `9162d58` | Aug 30 | Phase 1 Week 3: Building JSON loader |
-| `f5073c3` | Aug 30 | Phase 1: Update session state |
-| `90df89b` | Aug 30 | Phase 1: Determinism tests, FR-24 CI |
-| `0c1406d` | Aug 30 | Phase 1 Week 1-2: Spatial indexing |
-| `ee1e1de` | Aug 30 | Phase 1 Week 1: Building model |
-
----
-
-## Next Session
-
-1. Run CMake build to verify compilation
-2. Run integration tests
-3. Continue Phase 1 Week 4 verification
+Push to GitHub and verify all CI jobs pass.
 
 ---
 
