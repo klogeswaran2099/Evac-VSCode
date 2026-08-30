@@ -33,16 +33,16 @@ ParamSet load_parameters(const std::string& params_dir) {
                 // Global constants
                 if (auto c = tbl["constants"].as_table()) {
                     if (auto val = c->get("a_m2_per_person")) {
-                        params.sfpe.a_m2_per_person = static_cast<float>(*val->as_floating_point());
+                        params.sfpe.a_m2_per_person = val->as_floating_point()->get();
                     }
                     if (auto val = c->get("density_unimpeded_pm2")) {
-                        params.sfpe.density_unimpeded_pm2 = static_cast<float>(*val->as_floating_point());
+                        params.sfpe.density_unimpeded_pm2 = val->as_floating_point()->get();
                     }
                     if (auto val = c->get("density_jam_pm2")) {
-                        params.sfpe.density_jam_pm2 = static_cast<float>(*val->as_floating_point());
+                        params.sfpe.density_jam_pm2 = val->as_floating_point()->get();
                     }
                     if (auto val = c->get("density_max_flow_pm2")) {
-                        params.sfpe.density_max_flow_pm2 = static_cast<float>(*val->as_floating_point());
+                        params.sfpe.density_max_flow_pm2 = val->as_floating_point()->get();
                     }
                 }
             } catch (const toml::parse_error& e) {
@@ -61,13 +61,13 @@ ParamSet load_parameters(const std::string& params_dir) {
                 
                 if (auto r = tbl["relation"].as_table()) {
                     if (auto val = r->get("v0_ref_ms")) {
-                        params.weidmann.v0_ref_ms = static_cast<float>(*val->as_floating_point());
+                        params.weidmann.v0_ref_ms = val->as_floating_point()->get();
                     }
                     if (auto val = r->get("beta_per_m")) {
-                        params.weidmann.beta_per_m = static_cast<float>(*val->as_floating_point());
+                        params.weidmann.beta_per_m = val->as_floating_point()->get();
                     }
                     if (auto val = r->get("density_jam_pm2")) {
-                        params.weidmann.density_jam_pm2 = static_cast<float>(*val->as_floating_point());
+                        params.weidmann.density_jam_pm2 = val->as_floating_point()->get();
                     }
                 }
             } catch (const toml::parse_error& e) {
