@@ -20,10 +20,14 @@ include(Catch)
 add_executable(determinism_tests
     determinism/test_philox.cpp
     determinism/test_streams.cpp
+    determinism/test_replay.cpp
+    determinism/test_spatial.cpp
 )
 
 target_link_libraries(determinism_tests PRIVATE
     evacsim_core
+    evacsim_building
+    evacsim_sim
     Catch2::Catch2WithMain
 )
 
@@ -50,6 +54,7 @@ add_executable(unit_tests
 target_link_libraries(unit_tests PRIVATE
     evacsim_core
     evacsim_building
+    evacsim_sim
     Catch2::Catch2WithMain
 )
 

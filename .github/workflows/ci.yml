@@ -69,12 +69,32 @@ jobs:
             docs/generated/quarantine_report.md
 
   # ==========================================================================
+  # FR-24: HARDCODED PHYSICS CONSTANTS LINT (Phase 1)
+  # ==========================================================================
+  fr24-lint:
+    name: FR-24 Physics Constants Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: FR-24 Hardcoded Physics Lint
+        run: |
+          # FR-24: Zero hardcoded physics constants in C++
+          # All physics constants must come from params.hpp
+          # This lint checks for default parameter values that should come from params
+          python tools/fr24_lint.py src/
+
+  # ==========================================================================
   # BUILD (Linux GCC + Windows MSVC)
   # ==========================================================================
   build-linux:
     name: Build (Linux, GCC, ${{ matrix.build_type }})
     runs-on: ubuntu-latest
-    needs: params
+    needs: [params, fr24-lint]
     strategy:
       fail-fast: false
       matrix:
@@ -110,7 +130,7 @@ jobs:
   build-windows:
     name: Build (Windows, MSVC, Release)
     runs-on: windows-latest
-    needs: params
+    needs: [params, fr24-lint]
     steps:
       - uses: actions/checkout@v4
 

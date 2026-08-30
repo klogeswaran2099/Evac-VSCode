@@ -3,7 +3,12 @@
 # =============================================================================
 
 add_library(evacsim_sim STATIC
+    # Agent and simulation
     include/sim/agent.hpp
+    include/sim/replay.hpp
+    include/sim/spatial_index.hpp
+
+    # Placeholders (Phase 3)
     include/sim/behavior.hpp
     include/sim/contact.hpp
     include/sim/flow_field.hpp
@@ -27,6 +32,11 @@ target_link_libraries(evacsim_sim PUBLIC
 
 target_compile_features(evacsim_sim PUBLIC
     cxx_std_17
+)
+
+# Determinism flags (from parent CMakeLists)
+target_compile_options(evacsim_sim PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-fno-fast-math -ffp-contract=off -fno-associative-math>
 )
 
 set_target_properties(evacsim_sim PROPERTIES
