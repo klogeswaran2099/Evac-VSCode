@@ -4,9 +4,10 @@
 
 #include "core/logging.hpp"
 #include <spdlog/spdlog.h>
-#include <spdlog/sinks/stdout_color_sink.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include <memory>
+#include <vector>
 
 namespace evacsim {
 namespace log {
@@ -65,9 +66,9 @@ void initialize(const LoggerConfig& config) {
     g_initialized = true;
 
     // Log startup
-    SPDLOG_INFO("EVAC-SIM logging initialized");
-    SPDLOG_INFO("Console level: {}", to_string(config.console_level));
-    SPDLOG_INFO("File: {}", config.log_file);
+    spdlog::info("EVAC-SIM logging initialized");
+    spdlog::info("Console level: {}", to_string(config.console_level));
+    spdlog::info("File: {}", config.log_file);
 }
 
 void initialize(const std::string& level) {
@@ -85,7 +86,7 @@ void initialize(const std::string& level) {
 
 void shutdown() {
     if (g_initialized) {
-        SPDLOG_INFO("EVAC-SIM logging shutting down");
+        spdlog::info("EVAC-SIM logging shutting down");
         spdlog::shutdown();
         g_initialized = false;
     }
@@ -100,29 +101,29 @@ bool is_initialized() {
 }
 
 void log_simulation_start(uint64_t seed, const std::string& mode) {
-    SPDLOG_INFO("========================================");
-    SPDLOG_INFO("EVAC-SIM Simulation Starting");
-    SPDLOG_INFO("Mode: {}", mode);
-    SPDLOG_INFO("Seed: 0x{:016X}", seed);
-    SPDLOG_INFO("========================================");
+    spdlog::info("========================================");
+    spdlog::info("EVAC-SIM Simulation Starting");
+    spdlog::info("Mode: {}", mode);
+    spdlog::info("Seed: 0x{:016X}", seed);
+    spdlog::info("========================================");
 }
 
 void log_simulation_end(double elapsed_seconds, size_t agent_count, size_t exit_count) {
-    SPDLOG_INFO("========================================");
-    SPDLOG_INFO("EVAC-SIM Simulation Complete");
-    SPDLOG_INFO("Elapsed: {:.2f} seconds", elapsed_seconds);
-    SPDLOG_INFO("Agents: {}", agent_count);
-    SPDLOG_INFO("Exits: {}", exit_count);
-    SPDLOG_INFO("========================================");
+    spdlog::info("========================================");
+    spdlog::info("EVAC-SIM Simulation Complete");
+    spdlog::info("Elapsed: {:.2f} seconds", elapsed_seconds);
+    spdlog::info("Agents: {}", agent_count);
+    spdlog::info("Exits: {}", exit_count);
+    spdlog::info("========================================");
 }
 
 void log_params_loaded(const std::string& params_dir, size_t file_count) {
-    SPDLOG_INFO("Loaded {} parameter files from: {}", file_count, params_dir);
+    spdlog::info("Loaded {} parameter files from: {}", file_count, params_dir);
 }
 
 void log_validation_failure(const std::string& check_name, const std::string& details) {
-    SPDLOG_ERROR("Validation failed: {}", check_name);
-    SPDLOG_ERROR("Details: {}", details);
+    spdlog::error("Validation failed: {}", check_name);
+    spdlog::error("Details: {}", details);
 }
 
 }  // namespace log

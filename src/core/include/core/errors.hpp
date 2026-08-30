@@ -76,10 +76,10 @@ enum class ErrorCode : uint32_t {
 // =============================================================================
 
 enum class ErrorSeverity : uint8_t {
-    INFO = 0,      // Informational
-    WARNING = 1,    // Warning (can continue)
-    ERROR = 2,      // Error (cannot continue)
-    FATAL = 3       // Fatal (program must terminate)
+    INFO = 0,
+    WARNING = 1,
+    ERROR = 2,
+    FATAL = 3
 };
 
 // =============================================================================
@@ -90,9 +90,9 @@ struct ErrorContext {
     ErrorCode code = ErrorCode::NONE;
     ErrorSeverity severity = ErrorSeverity::INFO;
     std::string message;
-    std::string location;    // File, function, line
-    std::string param_path;  // Path in parameter tree
-    std::string remediation;  // How to fix
+    std::string location;
+    std::string param_path;
+    std::string remediation;
 
     ErrorContext() = default;
 
@@ -134,6 +134,10 @@ public:
                   const std::string& remediation = "")
         : std::runtime_error(message),
           ctx(code, severity, message, location, param_path, remediation) {}
+
+    // Constructor from ErrorContext
+    explicit EvacsimError(const ErrorContext& error_ctx)
+        : std::runtime_error(error_ctx.message), ctx(error_ctx) {}
 
     const char* what() const noexcept override {
         return ctx.to_string().c_str();
@@ -203,25 +207,12 @@ private:
 };
 
 // =============================================================================
-// Assertion Macros
+// Helper Functions
 // =============================================================================
 
-#define EVACSIM_ASSERT(condition, message) \
-    do { \
-        if (!(condition)) { \
-            throw EvacsimError( \
-                ErrorCode::INTERNAL_ASSERTION_FAILED, \
-                ErrorSeverity::FATAL, \
-                message, \
-                __FILE__ ":" + std::to_string(__LINE__)); \
-        } \
-    } while(false)
-
-#define EVACSIM_UNREACHABLE() throw EvacsimError( \
-    ErrorCode::INTERNAL_UNREACHABLE, \
-    ErrorSeverity::FATAL, \
-    \"Unreachable code reached\", \
-    __FILE__ \":\" + std::to_string(__LINE__))
+inline void handle_error_and_throw(const ErrorContext& ctx) {
+    throw EvacsimError(ctx);
+}
 
 // =============================================================================
 // NaN Detection
@@ -235,9 +226,31 @@ inline bool is_finite(float value) {
     return std::isfinite(value);
 }
 
-#define EVACSIM_ASSERT_FINITE(value, name) \
-    EVACSIM_ASSERT(is_finite(value), \
-        std::string(name) + \" is not finite: \" + std::to_string(value))
-
 }  // namespace errors
 }  // namespace evacsim
+
+// =============================================================================
+// Assertion Macros (defined outside namespace for proper macro expansion)
+// =============================================================================
+
+#define EVACSIM_ASSERT(condition, message) \
+    do { \
+        if (!(condition)) { \
+            throw evacsim::errors::EvacsimError( \
+                evacsim::errors::ErrorCode::INTERNAL_ASSERTION_FAILED, \
+                evacsim::errors::ErrorSeverity::FATAL, \
+                message, \
+                __FILE__ ":" + std::to_string(__LINE__)); \
+        } \
+    } while(false)
+
+#define EVACSIM_UNREACHABLE() \
+    throw evacsim::errors::EvacsimError( \
+        evacsim::errors::ErrorCode::INTERNAL_UNREACHABLE, \
+        evacsim::errors::ErrorSeverity::FATAL, \
+        "Unreachable code reached", \
+        __FILE__ ":" + std::to_string(__LINE__))
+
+#define EVACSIM_ASSERT_FINITE(value, name) \
+    EVACSIM_ASSERT(evacsim::errors::is_finite(value), \
+        std::string(name) + " is not finite")
