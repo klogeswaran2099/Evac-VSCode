@@ -3,11 +3,17 @@
 # =============================================================================
 
 add_library(evacsim_building STATIC
-    include/building/building.hpp
+    # Headers
     include/building/geometry.hpp
+    include/building/floor.hpp
+    include/building/building.hpp
+    include/building/schema.hpp
     include/building/navgraph.hpp
     include/building/reachability.hpp
-    include/building/schema.hpp
+
+    # Sources
+    src/building.cpp
+    src/navgraph.cpp
 )
 
 target_include_directories(evacsim_building PUBLIC
@@ -23,6 +29,11 @@ target_link_libraries(evacsim_building PUBLIC
 
 target_compile_features(evacsim_building PUBLIC
     cxx_std_17
+)
+
+# Determinism flags (from parent CMakeLists)
+target_compile_options(evacsim_building PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-fno-fast-math -ffp-contract=off -fno-associative-math>
 )
 
 set_target_properties(evacsim_building PROPERTIES

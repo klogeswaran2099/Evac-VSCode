@@ -44,10 +44,12 @@ catch_discover_tests(determinism_tests
 add_executable(unit_tests
     unit/test_types.cpp
     unit/test_params.cpp
+    unit/test_building.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
     evacsim_core
+    evacsim_building
     Catch2::Catch2WithMain
 )
 
