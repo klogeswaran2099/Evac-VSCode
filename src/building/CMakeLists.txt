@@ -8,6 +8,7 @@ add_library(evacsim_building STATIC
     include/building/floor.hpp
     include/building/building.hpp
     include/building/schema.hpp
+    include/building/loader.hpp
     include/building/navgraph.hpp
     include/building/reachability.hpp
 
