@@ -36,7 +36,6 @@ tests_tests/
 
 # Output directories
 output/
-docs/generated/
 
 # OS artifacts
 .DS_Store

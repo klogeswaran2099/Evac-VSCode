@@ -650,11 +650,15 @@ def main():
     changed = False
     for filename, generator in generators.items():
         content = generator(data, params_dir)
+        # Normalize line endings to LF (Unix-style) for consistency
+        content = content.replace('\r\n', '\n').replace('\r', '\n')
         outfile = out_dir / filename
 
         if args.check:
             if outfile.exists():
-                existing = outfile.read_text()
+                existing = outfile.read_text(encoding='utf-8')
+                # Normalize existing content for comparison
+                existing = existing.replace('\r\n', '\n').replace('\r', '\n')
                 if existing != content:
                     print(f"CHANGED: {filename}", file=sys.stderr)
                     changed = True
