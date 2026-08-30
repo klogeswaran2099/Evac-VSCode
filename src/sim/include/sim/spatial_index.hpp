@@ -13,6 +13,8 @@
 #include <vector>
 #include <unordered_map>
 #include <cstdint>
+#include <limits>
+#include <algorithm>
 
 namespace evacsim {
 
@@ -58,5 +60,9 @@ private:
     std::unordered_map<uint32_t, T> items_;
     std::unordered_map<uint32_t, Vec2> positions_;
 };
+
+// Typedef for common use
+template<typename T>
+using UniformGrid = SpatialIndex<T>;
 
 } // namespace evacsim

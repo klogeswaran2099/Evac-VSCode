@@ -26,6 +26,13 @@ struct ReplayManifest {
     std::string params_hash;
     size_t frame_count = 0;
     std::string version;
+    
+    // Additional fields expected by tests
+    uint64_t global_seed = 0;
+    uint64_t final_time = 0;
+    size_t exited_count = 0;
+    size_t stuck_count = 0;
+    std::vector<uint8_t> random_draws;
 };
 
 // =============================================================================
@@ -38,13 +45,13 @@ struct ReplayFrame {
 };
 
 // =============================================================================
-// Replay Writer
+// Replay Writer (Recorder)
 // =============================================================================
 
-class ReplayWriter {
+class ReplayRecorder {
 public:
-    ReplayWriter() = default;
-    ~ReplayWriter() = default;
+    ReplayRecorder() = default;
+    ~ReplayRecorder() = default;
     
     bool open(const std::string& filename);
     void close();
@@ -53,17 +60,21 @@ public:
     
 private:
     std::string filename_;
+    std::ofstream file_;
     bool open_ = false;
 };
 
+// Alias for compatibility
+using ReplayWriter = ReplayRecorder;
+
 // =============================================================================
-// Replay Reader
+// Replay Reader (Player)
 // =============================================================================
 
-class ReplayReader {
+class ReplayPlayer {
 public:
-    ReplayReader() = default;
-    ~ReplayReader() = default;
+    ReplayPlayer() = default;
+    ~ReplayPlayer() = default;
     
     bool open(const std::string& filename);
     void close();
@@ -76,5 +87,21 @@ private:
     ReplayManifest manifest_;
     bool open_ = false;
 };
+
+// Alias for compatibility
+using ReplayReader = ReplayPlayer;
+
+// =============================================================================
+// Helper functions
+// =============================================================================
+
+inline bool compare_manifests(const ReplayManifest& a, const ReplayManifest& b) {
+    return a.seed == b.seed && 
+           a.frame_count == b.frame_count &&
+           a.exited_count == b.exited_count &&
+           a.stuck_count == b.stuck_count;
+}
+
+std::string sha256(const std::string& input);
 
 } // namespace evacsim
