@@ -20,6 +20,7 @@
 #include <vector>
 #include <string>
 #include <optional>
+#include <cmath>
 
 namespace evacsim {
 

@@ -17,22 +17,22 @@ Result<Config> ConfigManager::load(const std::string& filename) {
         // Load simulation config
         if (auto sim = tbl["simulation"].as_table()) {
             if (auto seed = sim->get("random_seed")) {
-                config_.simulation.random_seed = static_cast<uint64_t>(*seed->as_integer());
+                config_.simulation.random_seed = static_cast<uint64_t>(seed->as_integer()->get());
             }
             if (auto dt = sim->get("dt")) {
-                config_.simulation.dt = static_cast<float32>(*dt->as_floating_point());
+                config_.simulation.dt = static_cast<float32>(dt->as_floating_point()->get());
             }
             if (auto max_agents = sim->get("max_agents")) {
-                config_.simulation.max_agents = static_cast<uint32_t>(*max_agents->as_integer());
+                config_.simulation.max_agents = static_cast<uint32_t>(max_agents->as_integer()->get());
             }
             if (auto output = sim->get("output_dir")) {
-                config_.simulation.output_dir = std::string(*output->as_string());
+                config_.simulation.output_dir = std::string(output->as_string()->get());
             }
         }
 
         // Load mode
         if (auto mode = tbl.get("mode")) {
-            std::string mode_str = std::string(*mode->as_string());
+            std::string mode_str = std::string(mode->as_string()->get());
             if (mode_str == "hydraulic") {
                 config_.mode = SimMode::HYDRAULIC;
             } else if (mode_str == "steering") {
